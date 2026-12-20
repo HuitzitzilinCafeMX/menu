@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú | Huitzitzilin Café</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #fbf6ee;
+      --card: #ffffff;
+      --primary: #134e5e;
+      --primary-dark: #0c3540;
+      --accent: #c58b3e;
+      --promo-bg: #fff8eb;
+      --text: #1c2b30;
+      --muted: #5d6e73;
+      --border: #e7dfd2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 96px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      text-align: center;
+      padding: 28px 16px 22px;
+    }
+    header h1 { font-size: 1.7rem; letter-spacing: 0.6px; }
+    header p { font-size: 0.9rem; opacity: 0.92; margin-top: 5px; }
+    .logo {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      background: #fbf6ee;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .meta {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main { max-width: 700px; margin: 0 auto; padding: 12px 16px 24px; }
+    .category-title {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin: 22px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+    .sub-title {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .item.promo {
+      background: var(--promo-bg);
+      border-color: var(--accent);
+    }
+    .item-name { font-weight: 700; font-size: 0.98rem; }
+    .item-desc { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+    .item-price {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+    .item.promo .item-price { color: var(--accent); }
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 4px 2px 10px;
+      font-style: italic;
+    }
+    .wa-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #25d366;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      font-size: 0.95rem;
+      white-space: nowrap;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Logo Huitzitzilin Café" class="logo" />
+    <h1>Huitzitzilin Café</h1>
+    <p>San Juan del Río, Qro.</p>
+    <div class="meta">Mar–Vie 7–20h · Sáb 8–20h · Dom 10–20h</div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="menu"></main>
+
+  <a
+    class="wa-btn"
+    href="https://wa.me/524401671185?text=Hola%2C%20me%20gustar%C3%ADa%20hacer%20un%20pedido%20del%20men%C3%BA"
+    target="_blank"
+    rel="noopener"
+  >
+    Pedir por WhatsApp · 440 167 1185
+  </a>
+
+  <script>
+    const MENU = [
+      {
+        categoria: "Promociones",
+        esPromo: true,
+        subgrupos: [
+          {
+            titulo: "Combos y Días Especiales",
+            nota: "*En combos con envío gratis aplican restricciones.",
+            items: [
+              {
+                nombre: "2 Chilaquiles + 2 Cafés 12 oz + Envío Gratis",
+                desc: "A escoger: americano, capuchino clásico o latte clásico.",
+                precio: "$199.00"
+              },
+              {
+                nombre: "2 Chilaquiles + 2 Frappés 16 oz + Envío Gratis",
+                desc: "A escoger: café cold brew, moka, sabores, mazapán, mango, fresa o frutos rojos.",
+                precio: "$239.00"
+              },
+              {
+                nombre: "¡Miércoles de Frappés 2x1!",
+                desc: "Pídelo por WhatsApp o DiDi Food.",
+                precio: "2x1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        categoria: "Bebidas Calientes",
+        subgrupos: [
+          {
+            titulo: "Cafés",
+            items: [
+              { nombre: "Café Americano 8 oz", desc: "", precio: "$45.00" },
+              { nombre: "Café Americano 12 oz", desc: "", precio: "$55.00" },
+              { nombre: "Café Latte Clásico 8 oz", desc: "Leche entera o deslactosada.", precio: "$50.00" },
+              { nombre: "Café Latte Clásico 12 oz", desc: "Leche entera o deslactosada.", precio: "$65.00" },
+              {
+                nombre: "Café Latte Saborizado 8 oz",
+                desc: "Leche entera o deslactosada. Sabores: Caramelo, Crema Irlandesa, Amaretto, Avellana y Vainilla Francesa.",
+                precio: "$60.00"
+              },
+              {
+                nombre: "Café Latte Saborizado 12 oz",
+                desc: "Leche entera o deslactosada. Sabores: Caramelo, Crema Irlandesa, Amaretto, Avellana y Vainilla Francesa.",
+                precio: "$75.00"
+              }
+            ]
+          },
+          {
+            titulo: "Chocolates",
+            items: [
+              { nombre: "Chocolate Caliente 100% Cacao", desc: "", precio: "$60.00" },
+              { nombre: "Chocolate Blanco Real Caliente", desc: "", precio: "$60.00" },
+              { nombre: "Mini Malvaviscos (extra)", desc: "", precio: "$4.50" }
+            ]
+          }
+        ]
+      },
+      {
+        categoria: "Frappés",
+        subgrupos: [
+          {
+            titulo: "Frappés Clásicos (16 oz)",
+            items: [
+              { nombre: "Frappé de Café Cold Brew", desc: "Leche entera o deslactosada.", precio: "$80.00" },
+              { nombre: "Frappé de Moka", desc: "Leche entera o deslactosada.", precio: "$80.00" },
+              {
+                nombre: "Frappé de Café Cold Brew Sabores",
+                desc: "Leche entera o deslactosada. Sabores: Caramelo, Crema Irlandesa, Amaretto, Avellana y Vainilla Francesa.",
+                precio: "$100.00"
+              }
+            ]
+          },
+          {
+            titulo: "Frappés Especiales (16 oz)",
+            items: [
+              { nombre: "Frappé de Mazapán", desc: "Leche entera o deslactosada.", precio: "$70.00" },
+              { nombre: "Frappé de Mango", desc: "Base agua.", precio: "$70.00" },
+              { nombre: "Frappé de Fresa", desc: "Base agua.", precio: "$70.00" },
+              { nombre: "Frappé de Frutos Rojos", desc: "Base agua.", precio: "$80.00" }
+            ]
+          },
+          {
+            titulo: "Complementos para Bebidas",
+            items: [
+              { nombre: "Shot Extra de Espresso", desc: "", precio: "$12.00" },
+              { nombre: "Chantilly", desc: "", precio: "$8.00" },
+              { nombre: "Salsa de Caramelo", desc: "", precio: "$8.00" },
+              { nombre: "Granillo de Chocolate", desc: "", precio: "$5.00" },
+              { nombre: "Polvo de Mazapán", desc: "", precio: "$5.00" },
+              { nombre: "Jarabe de Chocolate", desc: "", precio: "$5.00" },
+              { nombre: "Chamoy", desc: "", precio: "$5.00" },
+              { nombre: "Miguelito", desc: "", precio: "$5.00" },
+              { nombre: "Tajín", desc: "", precio: "$5.00" }
+            ]
+          }
+        ]
+      },
+      {
+        categoria: "Waffles",
+        subgrupos: [
+          {
+            titulo: "Waffles Tipo Belga",
+            items: [
+              {
+                nombre: "Waffle Huitzitzilin",
+                desc: "Philadelphia, fresa, plátano, crema batida, mazapán y jarabe sabor maple.",
+                precio: "$85.00"
+              },
+              {
+                nombre: "Waffle Con 4 (Personalizado)",
+                desc: "Incluye 1 untable, 1 fruta, 1 topping y 1 jarabe a escoger, con o sin crema batida. Complemento extra con costo adicional.",
+                precio: "$94.00"
+              },
+              {
+                nombre: "Waffle Ármalo A Tu Gusto (Base)",
+                desc: "Waffle base tipo belga; agrega los complementos que quieras sumando su costo.",
+                precio: "$48.00"
+              },
+              { nombre: "Crema batida extra", desc: "", precio: "$8.00" }
+            ]
+          },
+          {
+            titulo: "Grupo 1: Untables",
+            items: [
+              { nombre: "Queso Crema Philadelphia", desc: "", precio: "$17.00" },
+              { nombre: "Crema de Avellanas", desc: "", precio: "$12.00" }
+            ]
+          },
+          {
+            titulo: "Grupo 2: Frutas",
+            items: [
+              { nombre: "Fresa", desc: "", precio: "$6.00" },
+              { nombre: "Plátano", desc: "", precio: "$5.00" },
+              { nombre: "Duraznos en Almíbar", desc: "", precio: "$11.00" },
+              { nombre: "Cereza en Almíbar (4 pzas.)", desc: "", precio: "$15.00" }
+            ]
+          },
+          {
+            titulo: "Grupo 3: Toppings",
+            items: [
+              { nombre: "Nuez", desc: "", precio: "$9.00" },
+              { nombre: "Almendra", desc: "", precio: "$5.00" },
+              { nombre: "Granillo de Chocolate", desc: "", precio: "$7.00" },
+              { nombre: "Mazapán", desc: "", precio: "$5.00" },
+              { nombre: "Kranky (Topping Especial)", desc: "", precio: "$18.00" }
+            ]
+          },
+          {
+            titulo: "Grupo 4: Jarabes",
+            items: [
+              { nombre: "Cajeta", desc: "", precio: "$6.00" },
+              { nombre: "Mermelada de Fresa", desc: "", precio: "$5.00" },
+              { nombre: "Lechera", desc: "", precio: "$4.00" },
+              { nombre: "Jarabe de Chocolate", desc: "", precio: "$8.00" },
+              { nombre: "Jarabe Sabor Maple", desc: "", precio: "$6.00" }
+            ]
+          }
+        ]
+      },
+      {
+        categoria: "Chilaquiles",
+        subgrupos: [
+          {
+            titulo: "Base",
+            items: [
+              {
+                nombre: "Chilaquiles Sencillos Verdes o Rojos",
+                desc: "Llevan crema, queso, cebolla y cilantro.",
+                precio: "$65.00"
+              }
+            ]
+          },
+          {
+            titulo: "Proteínas",
+            items: [
+              { nombre: "Huevo (1 pza.)", desc: "", precio: "$10.00" },
+              { nombre: "Pollo", desc: "", precio: "$20.00" },
+              { nombre: "Arrachera", desc: "", precio: "$30.00" }
+            ]
+          },
+          {
+            titulo: "Extras",
+            items: [
+              { nombre: "Bolillo", desc: "", precio: "$6.00" },
+              { nombre: "Crema", desc: "", precio: "$5.00" },
+              { nombre: "Queso", desc: "", precio: "$5.00" },
+              { nombre: "Cebolla", desc: "", precio: "$2.00" }
+            ]
+          }
+        ]
+      },
+      {
+        categoria: "Pan Artesanal",
+        subgrupos: [
+          {
+            titulo: "Panquesitos",
+            items: [
+              { nombre: "Panquesito de Vainilla", desc: "", precio: "$10.00" },
+              { nombre: "Panquesito de Chispas de Chocolate", desc: "", precio: "$13.00" },
+              { nombre: "Panquesito de Nuez", desc: "", precio: "$15.00" },
+              { nombre: "Panquesito de Almendras", desc: "", precio: "$16.00" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const tabsEl = document.getElementById("tabs");
+    const menuEl = document.getElementById("menu");
+    let activa = "Todos";
+
+    function render() {
+      const categorias = ["Todos", ...MENU.map(c => c.categoria)];
+      tabsEl.innerHTML = categorias.map(cat =>
+        `<button class="tab ${cat === activa ? "active" : ""}" onclick="filtrar('${cat}')">${cat}</button>`
+      ).join("");
+
+      const filtrados = activa === "Todos" ? MENU : MENU.filter(c => c.categoria === activa);
+      menuEl.innerHTML = filtrados.map(bloque => `
+        <section>
+          <h2 class="category-title">${bloque.categoria}</h2>
+          ${bloque.subgrupos.map(sub => `
+            <div class="sub-title">${sub.titulo}</div>
+            ${sub.items.map(item => `
+              <article class="item ${bloque.esPromo ? "promo" : ""}">
+                <div>
+                  <div class="item-name">${item.nombre}</div>
+                  ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ""}
+                </div>
+                <div class="item-price">${item.precio}</div>
+              </article>
+            `).join("")}
+            ${sub.nota ? `<p class="note">${sub.nota}</p>` : ""}
+          `).join("")}
+        </section>
+      `).join("");
+    }
+
+    function filtrar(cat) {
+      activa = cat;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    render();
+  </script>
+</body>
+</html>
