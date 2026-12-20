@@ -3,6 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script>
+    (function () {
+      const cargaInicial = Date.now();
+
+      // 1. Al entrar por enlace o QR: fuerza una sola recarga para pedir la versión más reciente
+      if (!sessionStorage.getItem("menu_actualizado")) {
+        sessionStorage.setItem("menu_actualizado", "1");
+        window.location.reload();
+        return;
+      }
+
+      // 2. Si el celular restauró la pestaña desde memoria (caché rápida)
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) window.location.reload();
+      });
+
+      // 3. Si el cliente tenía la pestaña abierta y vuelve a ella después de 1 minuto
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && Date.now() - cargaInicial > 60000) {
+          window.location.reload();
+        }
+      });
+    })();
+  </script>
+
   <title>Menú | Huitzitzilin Café</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
